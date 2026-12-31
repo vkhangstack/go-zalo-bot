@@ -3,18 +3,18 @@
 # Version follows Semantic Versioning (https://semver.org/)
 
 version:
-  major: 0
+  major: 1
   minor: 0
-  patch: 5
+  patch: 0
   prerelease: "" # e.g., "beta", "alpha", "rc.1" - empty for stable releases
 
 # SDK metadata
 sdk:
   name: "Go-Zalo-Bot-SDK"
-  full_version: "0.0.5" # major.minor.patch[-prerelease]
-  user_agent: "Go-Zalo-Bot-SDK/0.0.5"
+  full_version: "1.0.0" # major.minor.patch[-prerelease]
+  user_agent: "Go-Zalo-Bot-SDK/1.0.0"
 
 # Release information
 release:
-  date: "2026-07-19"
+  date: "2027-01-01"
   branch: "master"

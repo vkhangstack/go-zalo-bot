@@ -6,11 +6,11 @@ import "fmt"
 // these values together with version.yml; do not edit them by hand.
 const (
 	sdkName           = "Go-Zalo-Bot-SDK"
-	versionMajor      = 0
+	versionMajor      = 1
 	versionMinor      = 0
-	versionPatch      = 5
+	versionPatch      = 0
 	versionPreRelease = ""
-	releaseDate       = "2026-07-19"
+	releaseDate       = "2027-01-01"
 	releaseBranch     = "master"
 )
 
