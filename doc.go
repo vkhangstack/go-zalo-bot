@@ -221,11 +221,11 @@
 // Customize bot behavior with options:
 //
 //	bot, err := zalobot.New(botToken,
-//	    zalobot.WithDebug(),                           // Enable debug logging
-//	    zalobot.WithTimeout(30*time.Second),           // Set request timeout
-//	    zalobot.WithRetries(5),                        // Set max retries
-//	    zalobot.WithEnvironment(types.Production),     // Set environment
-//	    zalobot.WithBaseURL("https://custom-api.com"), // Custom base URL
+//	    types.WithDebug(),                           // Enable debug logging
+//	    types.WithTimeout(30*time.Second),           // Set request timeout
+//	    types.WithRetries(5),                        // Set max retries
+//	    types.WithEnvironment(types.Production),     // Set environment
+//	    types.WithBaseURL("https://custom-api.com"), // Custom base URL
 //	)
 //
 // Configure retry behavior:
@@ -241,7 +241,7 @@
 //	    },
 //	}
 //
-//	bot, err := zalobot.New(botToken, zalobot.WithRetryConfig(retryConfig))
+//	bot, err := zalobot.New(botToken, types.WithRetryConfig(retryConfig))
 //
 // # Examples
 //

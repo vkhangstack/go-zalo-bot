@@ -125,11 +125,7 @@ func (as *AuthService) ValidateEnvironmentConfig() error {
 			return types.NewValidationError("API endpoint is required for development environment")
 		}
 
-		// Check if using development API endpoint
-		if as.apiEndpoint == "https://bot-api.zapps.me" {
-			// This is the production endpoint, warn but don't fail
-			// In a real implementation, you might want to log a warning here
-		}
+		// The production endpoint is deliberately accepted here as well.
 
 	case types.Production:
 		// In production, we have stricter validation

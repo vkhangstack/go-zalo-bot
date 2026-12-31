@@ -39,7 +39,7 @@ This project adheres to a code of conduct that all contributors are expected to 
 
 ### Prerequisites
 
-- Go 1.20 or higher
+- Go 1.22 or higher
 - Git
 - golangci-lint (for linting)
 - A Zalo Bot token for testing (optional)
@@ -61,10 +61,10 @@ Install golangci-lint for code quality checks:
 brew install golangci-lint
 
 # Linux
-curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin
+curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b $(go env GOPATH)/bin
 
 # Windows
-go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 ```
 
 ## Automation Scripts
@@ -89,7 +89,7 @@ Validates compilation and dependencies:
 ```
 
 The build script:
-- Verifies Go version (minimum 1.20)
+- Verifies Go version (minimum 1.22)
 - Validates module dependencies
 - Compiles all packages
 - Compiles all examples
@@ -509,7 +509,7 @@ The CI workflow runs automatically on:
 - Pushes to the main branch
 
 **What the CI workflow does:**
-- Tests against multiple Go versions (1.20, 1.21, 1.22)
+- Tests against multiple Go versions (1.22 and the two latest stable releases)
 - Tests on multiple operating systems (Ubuntu, macOS, Windows)
 - Runs all tests with race detector and coverage
 - Performs linting with golangci-lint
@@ -565,9 +565,9 @@ For successful CI/CD execution:
 
 **Issue**: Go version too old
 ```
-Error: Go version 1.19 is below minimum required version 1.20
+Error: Go version 1.21 is below minimum required version 1.22
 ```
-**Solution**: Upgrade Go to version 1.20 or higher
+**Solution**: Upgrade Go to version 1.22 or higher
 
 **Issue**: Module dependencies out of sync
 ```
@@ -649,7 +649,7 @@ Error: Pre-release validation failed
 
 **Issue**: Tests fail on specific OS or Go version
 ```
-Error: Test failed on windows-latest with Go 1.20
+Error: Test failed on windows-latest with Go 1.22
 ```
 **Solution**: Test locally with the failing configuration or use GitHub Actions to debug
 

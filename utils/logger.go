@@ -154,7 +154,8 @@ func (l *DefaultLogger) log(level LogLevel, msg string, fields ...Field) {
 
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	fmt.Fprintln(output, logLine)
+	// A logger has nowhere to report its own write failures.
+	_, _ = fmt.Fprintln(output, logLine)
 }
 
 // formatText formats log entry as plain text

@@ -20,31 +20,36 @@ teardown() {
 @test "log_info prints informational message" {
     run log_info "Test message"
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "INFO: Test message" ]]
+    [[ "$output" =~ "INFO:" ]]
+    [[ "$output" =~ "Test message" ]]
 }
 
 @test "log_success prints success message" {
     run log_success "Operation completed"
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "SUCCESS: Operation completed" ]]
+    [[ "$output" =~ "SUCCESS:" ]]
+    [[ "$output" =~ "Operation completed" ]]
 }
 
 @test "log_warning prints warning message" {
     run log_warning "This is a warning"
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "WARNING: This is a warning" ]]
+    [[ "$output" =~ "WARNING:" ]]
+    [[ "$output" =~ "This is a warning" ]]
 }
 
 @test "log_error exits with default code 1" {
     run log_error "Error occurred"
     [ "$status" -eq 1 ]
-    [[ "$output" =~ "ERROR: Error occurred" ]]
+    [[ "$output" =~ "ERROR:" ]]
+    [[ "$output" =~ "Error occurred" ]]
 }
 
 @test "log_error exits with custom code" {
     run log_error "Custom error" 42
     [ "$status" -eq 42 ]
-    [[ "$output" =~ "ERROR: Custom error" ]]
+    [[ "$output" =~ "ERROR:" ]]
+    [[ "$output" =~ "Custom error" ]]
 }
 
 # Test command checking functions
@@ -132,6 +137,7 @@ teardown() {
     
     cd "${test_repo}"
     git tag v1.0.0
+    git commit --allow-empty -m "Second commit"
     git tag v1.1.0
     
     run get_latest_tag

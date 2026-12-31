@@ -53,6 +53,16 @@ func main() {
 	demonstrateRateLimitHandling(bot, chatID)
 	demonstrateValidationErrors(bot)
 	demonstrateLogging(bot, chatID)
+
+	if err := sendMessageWithFallback(bot, chatID, "Primary message", "Fallback message"); err != nil {
+		log.Printf("Fallback example failed: %v", err)
+	}
+
+	errs := sendBatchMessages(bot, []types.MessageConfig{
+		{ChatID: chatID, Text: "Batch message 1"},
+		{ChatID: chatID, Text: "Batch message 2"},
+	})
+	log.Printf("Batch example finished with %d error(s)", len(errs))
 }
 
 // demonstrateBasicErrorHandling shows basic error handling patterns

@@ -93,10 +93,12 @@ func handleMultipleUsers(bot *zalobot.BotAPI, userIDs []string) {
 		fmt.Printf("User: %s (ID: %s)\n", profile.Name, profile.ID)
 
 		// Send welcome message to each user
-		bot.SendMessage(types.MessageConfig{
+		if _, err := bot.SendMessage(types.MessageConfig{
 			ChatID: userID,
 			Text:   fmt.Sprintf("Hi %s! Thanks for using our bot.", profile.Name),
-		})
+		}); err != nil {
+			log.Printf("Failed to send welcome message to user %s: %v", userID, err)
+		}
 	}
 
 	fmt.Println("=================================")

@@ -1,6 +1,7 @@
 package zalobot
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -966,4 +967,96 @@ func TestBotAPI_HTTPWrapperMethods(t *testing.T) {
 			t.Errorf("EventName = %v, want message.text.received", update2.EventName)
 		}
 	})
+}
+
+// newPollingBot returns a bot whose getUpdates calls are served by handler.
+func newPollingBot(t *testing.T, handler http.HandlerFunc) *BotAPI {
+	t.Helper()
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+
+	bot, err := New("123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11", types.WithBaseURL(server.URL))
+	if err != nil {
+		t.Fatalf("New() error = %v", err)
+	}
+	t.Cleanup(bot.Close)
+	return bot
+}
+
+// stopWithin fails the test if StopPolling does not return in time.
+func stopWithin(t *testing.T, bot *BotAPI, d time.Duration) {
+	t.Helper()
+	done := make(chan struct{})
+	go func() {
+		bot.StopPolling()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(d):
+		t.Fatal("StopPolling() did not return")
+	}
+}
+
+func TestBotAPI_StopPollingImmediately(t *testing.T) {
+	bot := newPollingBot(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"ok":true,"result":[]}`))
+	})
+
+	// Stopping before the loop has started must neither race nor hang, and
+	// polling must be restartable afterwards.
+	for i := 0; i < 50; i++ {
+		updates := bot.GetUpdatesChan(types.UpdateConfig{Limit: 10})
+		stopWithin(t, bot, 5*time.Second)
+		if _, ok := <-updates; ok {
+			t.Fatal("received an update, want a closed channel")
+		}
+		if bot.IsPolling() {
+			t.Fatal("IsPolling() = true after StopPolling")
+		}
+	}
+}
+
+func TestBotAPI_PollingDeliversUpdates(t *testing.T) {
+	// Serves one update per request, numbered from the requested offset.
+	bot := newPollingBot(t, func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("offset")
+		fmt.Fprintf(w, `{"ok":true,"result":[{"update_id":%s}]}`, id)
+	})
+
+	updates := bot.GetUpdatesChan(types.UpdateConfig{Offset: 7, Limit: 1})
+	for want := 7; want < 10; want++ {
+		select {
+		case update := <-updates:
+			if update.UpdateID != want {
+				t.Fatalf("UpdateID = %d, want %d", update.UpdateID, want)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("timed out waiting for an update")
+		}
+	}
+
+	// With nobody reading, the loop blocks on a full channel; stopping must
+	// still work.
+	deadline := time.Now().Add(5 * time.Second)
+	for len(updates) < cap(updates) && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+	}
+	stopWithin(t, bot, 5*time.Second)
+}
+
+func TestBotAPI_StopPollingDuringErrors(t *testing.T) {
+	requested := make(chan struct{}, 1)
+	bot := newPollingBot(t, func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case requested <- struct{}{}:
+		default:
+		}
+		w.Write([]byte(`{"ok":false,"error_code":500,"description":"boom"}`))
+	})
+
+	// A long timeout means a long retry delay, which stopping must interrupt.
+	bot.GetUpdatesChan(types.UpdateConfig{Limit: 1, Timeout: 30})
+	<-requested
+	stopWithin(t, bot, 5*time.Second)
 }

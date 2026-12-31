@@ -36,6 +36,7 @@ func main() {
 	demonstrateStructuredMessage(bot, chatID)
 	demonstrateButtonMessage(bot, chatID)
 	demonstrateQuickReplyMessage(bot, chatID)
+	sendMediaSequence(bot, chatID)
 }
 
 // demonstrateImageMessage shows how to send an image message
@@ -246,35 +247,50 @@ func sendMediaSequence(bot *zalobot.BotAPI, chatID string) {
 	fmt.Println("\n=== Sending Media Sequence ===")
 
 	// Send text introduction
-	bot.SendMessage(types.MessageConfig{
+	if _, err := bot.SendMessage(types.MessageConfig{
 		ChatID: chatID,
 		Text:   "Here's a collection of media for you:",
-	})
+	}); err != nil {
+		log.Printf("Failed to send message: %v", err)
+		return
+	}
 
 	// Send image
-	bot.SendImage(types.ImageMessageConfig{
+	if _, err := bot.SendImage(types.ImageMessageConfig{
 		ChatID:   chatID,
 		ImageURL: "https://example.com/image1.jpg",
 		Caption:  "Image 1",
 		MimeType: "image/jpeg",
-	})
+	}); err != nil {
+		log.Printf("Failed to send image: %v", err)
+		return
+	}
 
 	// Send another image
-	bot.SendImage(types.ImageMessageConfig{
+	if _, err := bot.SendImage(types.ImageMessageConfig{
 		ChatID:   chatID,
 		ImageURL: "https://example.com/image2.jpg",
 		Caption:  "Image 2",
 		MimeType: "image/jpeg",
-	})
+	}); err != nil {
+		log.Printf("Failed to send image: %v", err)
+		return
+	}
 
 	// Send video
-	bot.SendVideo(chatID, "https://example.com/video.mp4", "video/mp4")
+	if _, err := bot.SendVideo(chatID, "https://example.com/video.mp4", "video/mp4"); err != nil {
+		log.Printf("Failed to send video: %v", err)
+		return
+	}
 
 	// Send closing message
-	bot.SendMessage(types.MessageConfig{
+	if _, err := bot.SendMessage(types.MessageConfig{
 		ChatID: chatID,
 		Text:   "That's all! Hope you enjoyed the media.",
-	})
+	}); err != nil {
+		log.Printf("Failed to send message: %v", err)
+		return
+	}
 
 	fmt.Println("Media sequence sent successfully")
 }

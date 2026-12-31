@@ -98,11 +98,11 @@ This will demonstrate various error handling patterns and retry mechanisms.
 
 ```go
 bot, err := zalobot.New(botToken,
-    zalobot.WithDebug(),                    // Enable debug logging
-    zalobot.WithTimeout(30*time.Second),    // Set request timeout
-    zalobot.WithRetries(5),                 // Set max retries
-    zalobot.WithEnvironment(types.Production), // Set environment
-    zalobot.WithRetryConfig(retryConfig),   // Custom retry config
+    types.WithDebug(),                    // Enable debug logging
+    types.WithTimeout(30*time.Second),    // Set request timeout
+    types.WithRetries(5),                 // Set max retries
+    types.WithEnvironment(types.Production), // Set environment
+    types.WithRetryConfig(retryConfig),   // Custom retry config
 )
 ```
 
@@ -270,7 +270,7 @@ types.StructuredMessage{
 Enable debug mode to see detailed logs:
 
 ```go
-bot, err := zalobot.New(botToken, zalobot.WithDebug())
+bot, err := zalobot.New(botToken, types.WithDebug())
 ```
 
 This will log:

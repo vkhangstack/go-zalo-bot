@@ -258,6 +258,27 @@ update_version_yml() {
     rm -f "${version_file}.bak"
 
     log_success "version.yml updated to ${version_number}"
+
+    # The SDK reports the constants in services/version.go; keep them in sync.
+    local version_go="${PROJECT_ROOT}/services/version.go"
+    if [[ -f "${version_go}" ]]; then
+        sed -E -i.bak \
+            -e "s/^([[:space:]]*versionMajor[[:space:]]*=).*/\1 ${major}/" \
+            -e "s/^([[:space:]]*versionMinor[[:space:]]*=).*/\1 ${minor}/" \
+            -e "s/^([[:space:]]*versionPatch[[:space:]]*=).*/\1 ${patch}/" \
+            -e "s/^([[:space:]]*versionPreRelease[[:space:]]*=).*/\1 \"${prerelease}\"/" \
+            -e "s/^([[:space:]]*releaseDate[[:space:]]*=).*/\1 \"${release_date}\"/" \
+            -e "s|^([[:space:]]*releaseBranch[[:space:]]*=).*|\1 \"${branch}\"|" \
+            "${version_go}"
+        rm -f "${version_go}.bak"
+
+        # The test suite ran before the bump, so re-check the version tests.
+        if ! go test ./services -run 'Version|ReleaseDate'; then
+            log_error "Version tests failed after updating to ${version_number}" "${EXIT_VALIDATION_FAILED}"
+        fi
+
+        log_success "services/version.go updated to ${version_number}"
+    fi
 }
 
 # Update CHANGELOG.md with new version
@@ -493,7 +514,7 @@ main() {
     # Commit changelog and version.yml changes if not dry run
     if [[ "${DRY_RUN}" == false ]]; then
         log_info "Committing CHANGELOG.md and version.yml changes..."
-        git add "${PROJECT_ROOT}/CHANGELOG.md" "${PROJECT_ROOT}/version.yml"
+        git add "${PROJECT_ROOT}/CHANGELOG.md" "${PROJECT_ROOT}/version.yml" "${PROJECT_ROOT}/services/version.go"
         git commit -m "chore: update CHANGELOG and version.yml for ${VERSION}"
         log_success "CHANGELOG.md and version.yml committed"
         echo ""

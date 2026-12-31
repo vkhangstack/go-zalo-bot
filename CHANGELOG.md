@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- LICENSE now contains the complete MIT text, so pkg.go.dev can detect it and
+  display the documentation
+- Data race between `StopPolling` and the polling loop, which could also make
+  `StopPolling` hang when called right after `GetUpdatesChan`
+- Binaries deployed without the module source reported version `0.0.1` in the
+  User-Agent header
+
+### Changed
+- Version information is compiled in instead of read from `version.yml` at run
+  time
+- Documented the actual minimum Go version, 1.22, as required by `go.mod`
+
+### Removed
+- Dependency on `gopkg.in/yaml.v3`; the SDK uses only the standard library
+- **Breaking:** `services.ReloadVersion` and `services.VersionInfo`, which only
+  served reading `version.yml`
+
 ## [0.0.5] - 2026-07-19
 
 ### Features
@@ -214,12 +234,8 @@ go-zalo-bot/
 - Comprehensive test coverage ensures reliability
 - Examples demonstrate common use cases and best practices
 
-## [Unreleased]
+## Planned Features
 
-## [0.0.5] - 2026-07-19
-
-
-### Planned Features
 - Message editing and deletion
 - Group chat support
 - File upload from local filesystem
@@ -233,4 +249,5 @@ go-zalo-bot/
 
 ---
 
+[0.0.5]: https://github.com/vkhangstack/go-zalo-bot/releases/tag/v0.0.5
 [0.0.1]: https://github.com/vkhangstack/go-zalo-bot/releases/tag/v0.0.1

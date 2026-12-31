@@ -10,7 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/utils.sh"
 
 # Configuration
-MIN_GO_VERSION="1.20"
+MIN_GO_VERSION="1.22"
 VERBOSE=false
 
 # Parse command line arguments
@@ -26,9 +26,8 @@ parse_args() {
                 exit 0
                 ;;
             *)
-                log_error "Unknown option: $1"
                 show_help
-                exit 2
+                log_error "Unknown option: $1" 2
                 ;;
         esac
     done

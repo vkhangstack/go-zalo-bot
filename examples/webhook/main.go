@@ -127,19 +127,23 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 	// Respond with success
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	if err := json.NewEncoder(w).Encode(map[string]interface{}{
 		"ok": true,
-	})
+	}); err != nil {
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // healthHandler handles health check requests
 func healthHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	if err := json.NewEncoder(w).Encode(map[string]interface{}{
 		"status": "healthy",
 		"bot":    "running",
-	})
+	}); err != nil {
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // handleUpdate processes incoming updates.

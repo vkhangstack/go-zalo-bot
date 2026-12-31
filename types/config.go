@@ -242,11 +242,7 @@ func isValidBotTokenFormat(token string) bool {
 
 	// Token part should be at least 10 characters
 	tokenPart := token[colonIndex+1:]
-	if len(tokenPart) < 10 {
-		return false
-	}
-
-	return true
+	return len(tokenPart) >= 10
 }
 
 // Validate validates the MessageConfig

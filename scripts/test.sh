@@ -7,6 +7,7 @@ set -euo pipefail
 
 # Source utility functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 source "${SCRIPT_DIR}/utils.sh"
 
 # Default values
@@ -36,9 +37,8 @@ parse_args() {
                 exit 0
                 ;;
             *)
-                log_error "Unknown option: $1"
                 show_help
-                exit 2
+                log_error "Unknown option: $1" 2
                 ;;
         esac
     done
@@ -195,8 +195,11 @@ main() {
     parse_args "$@"
     
     # Check Go installation
-    check_command "go" "Go is not installed. Please install Go 1.20 or higher."
-    check_go_version "1.20"
+    check_command "go" "Go is not installed. Please install Go 1.22 or higher."
+    check_go_version "1.22"
+    
+    # Packages are listed relative to the project root
+    cd "${PROJECT_ROOT}"
     
     # Display configuration
     display_summary

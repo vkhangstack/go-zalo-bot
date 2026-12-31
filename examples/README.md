@@ -279,7 +279,7 @@ ngrok http 8080
 Enable debug mode to see detailed logs:
 
 ```go
-bot, err := zalobot.New(botToken, zalobot.WithDebug())
+bot, err := zalobot.New(botToken, types.WithDebug())
 ```
 
 ### 3. Custom Timeout
@@ -287,7 +287,7 @@ bot, err := zalobot.New(botToken, zalobot.WithDebug())
 Set custom timeout for requests:
 
 ```go
-bot, err := zalobot.New(botToken, zalobot.WithTimeout(30*time.Second))
+bot, err := zalobot.New(botToken, types.WithTimeout(30*time.Second))
 ```
 
 ### 4. Rate Limiting

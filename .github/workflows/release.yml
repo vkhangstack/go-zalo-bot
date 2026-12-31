@@ -20,7 +20,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
-          cache: true
+          cache: false # no dependencies, so no go.sum
       
       - name: Extract version from tag
         id: version
@@ -60,7 +60,9 @@ jobs:
           echo "✓ All examples built successfully"
       
       - name: Run tests with race detector
-        run: go test -v -race -coverprofile=coverage.txt ./...
+        # examples/ are main packages without tests; as in CI they are left out
+        # so they do not count as 0% coverage.
+        run: go test -v -race -coverprofile=coverage.txt $(go list ./... | grep -v /examples)
       
       - name: Check test coverage
         run: |

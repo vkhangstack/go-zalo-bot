@@ -25,7 +25,7 @@ A comprehensive Go SDK for building Zalo Bot applications with support for bot t
 
 ### Requirements
 
-- Go 1.20 or higher
+- Go 1.22 or higher
 - Git
 
 ### Install SDK
@@ -44,10 +44,10 @@ For contributors and developers:
 brew install golangci-lint
 
 # Linux
-curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin
+curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b $(go env GOPATH)/bin
 
 # Windows
-go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 ```
 
 ## Quick Start
@@ -155,11 +155,11 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 
 ```go
 bot, err := zalobot.New(botToken,
-    zalobot.WithDebug(),                           // Enable debug logging
-    zalobot.WithTimeout(30*time.Second),           // Set request timeout
-    zalobot.WithRetries(5),                        // Set max retries
-    zalobot.WithEnvironment(types.Production),     // Set environment
-    zalobot.WithBaseURL("https://custom-api.com"), // Custom base URL
+    types.WithDebug(),                           // Enable debug logging
+    types.WithTimeout(30*time.Second),           // Set request timeout
+    types.WithRetries(5),                        // Set max retries
+    types.WithEnvironment(types.Production),     // Set environment
+    types.WithBaseURL("https://custom-api.com"), // Custom base URL
 )
 ```
 
@@ -177,7 +177,7 @@ retryConfig := &types.RetryConfig{
     },
 }
 
-bot, err := zalobot.New(botToken, zalobot.WithRetryConfig(retryConfig))
+bot, err := zalobot.New(botToken, types.WithRetryConfig(retryConfig))
 ```
 
 ## Usage Examples
@@ -398,12 +398,12 @@ The SDK uses bot token authentication similar to Telegram Bot API:
 
 ```go
 // Production (default)
-bot, err := zalobot.New(botToken, zalobot.WithEnvironment(types.Production))
+bot, err := zalobot.New(botToken, types.WithEnvironment(types.Production))
 
 // Development
 bot, err := zalobot.New(botToken, 
-    zalobot.WithEnvironment(types.Development),
-    zalobot.WithBaseURL("https://dev-bot-api.zapps.me"),
+    types.WithEnvironment(types.Development),
+    types.WithBaseURL("https://dev-bot-api.zapps.me"),
 )
 ```
 

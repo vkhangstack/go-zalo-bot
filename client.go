@@ -97,10 +97,10 @@
 // Customize bot behavior with options:
 //
 //	bot, err := zalobot.New(botToken,
-//	    zalobot.WithDebug(),                    // Enable debug logging
-//	    zalobot.WithTimeout(30*time.Second),    // Set request timeout
-//	    zalobot.WithRetries(5),                 // Set max retries
-//	    zalobot.WithEnvironment(types.Production),
+//	    types.WithDebug(),                    // Enable debug logging
+//	    types.WithTimeout(30*time.Second),    // Set request timeout
+//	    types.WithRetries(5),                 // Set max retries
+//	    types.WithEnvironment(types.Production),
 //	)
 //
 // For more examples and detailed documentation, see the examples directory
@@ -629,14 +629,23 @@ func (b *BotAPI) GetUpdatesChan(config types.UpdateConfig) <-chan types.Update {
 
 	// Start polling in background goroutine
 	b.pollingWg.Add(1)
-	go b.pollUpdates(config)
+	go b.pollUpdates(config, b.updatesChan, b.stopPollingCh)
 
 	return b.updatesChan
 }
 
-// pollUpdates runs the polling loop
-func (b *BotAPI) pollUpdates(config types.UpdateConfig) {
+// pollUpdates runs the polling loop until stopCh is closed or the bot context
+// is cancelled. The channels are passed in rather than read from b, because
+// StopPolling clears the fields while this goroutine is still running.
+func (b *BotAPI) pollUpdates(config types.UpdateConfig, updatesChan chan<- types.Update, stopCh <-chan struct{}) {
 	defer b.pollingWg.Done()
+	defer func() {
+		b.pollingMu.Lock()
+		defer b.pollingMu.Unlock()
+		close(updatesChan)
+		b.updatesChan = nil
+		b.isPolling = false
+	}()
 
 	offset := config.Offset
 	pollInterval := 1 * time.Second // Default polling interval
@@ -653,106 +662,56 @@ func (b *BotAPI) pollUpdates(config types.UpdateConfig) {
 	// Monitor stop signal in a separate goroutine
 	go func() {
 		select {
-		case <-b.stopPollingCh:
+		case <-stopCh:
 			pollCancel()
-		case <-b.ctx.Done():
-			pollCancel()
+		case <-pollCtx.Done():
 		}
 	}()
 
-	for {
-		select {
-		case <-pollCtx.Done():
-			// Stop polling
-			b.pollingMu.Lock()
-			if b.updatesChan != nil {
-				close(b.updatesChan)
-				b.updatesChan = nil
-			}
-			b.isPolling = false
-			b.pollingMu.Unlock()
-			return
-
-		default:
-			// Get updates with cancellable context
-			updateConfig := types.UpdateConfig{
-				Offset:  offset,
-				Limit:   config.Limit,
-				Timeout: config.Timeout,
+	for pollCtx.Err() == nil {
+		updates, err := b.GetUpdatesWithContext(pollCtx, types.UpdateConfig{
+			Offset:  offset,
+			Limit:   config.Limit,
+			Timeout: config.Timeout,
+		})
+		if err != nil {
+			if pollCtx.Err() != nil {
+				return
 			}
 
-			updates, err := b.GetUpdatesWithContext(pollCtx, updateConfig)
-			if err != nil {
-				// Check if context was cancelled
-				if pollCtx.Err() != nil {
-					b.pollingMu.Lock()
-					if b.updatesChan != nil {
-						close(b.updatesChan)
-						b.updatesChan = nil
-					}
-					b.isPolling = false
-					b.pollingMu.Unlock()
-					return
-				}
-
-				// Log error if debug mode is enabled
-				if b.config.Debug {
-					fmt.Printf("Error getting updates: %v\n", err)
-				}
-
-				// Wait before retrying
-				select {
-				case <-pollCtx.Done():
-					b.pollingMu.Lock()
-					if b.updatesChan != nil {
-						close(b.updatesChan)
-						b.updatesChan = nil
-					}
-					b.isPolling = false
-					b.pollingMu.Unlock()
-					return
-				case <-time.After(pollInterval):
-					continue
-				}
+			// Log error if debug mode is enabled
+			if b.config.Debug {
+				fmt.Printf("Error getting updates: %v\n", err)
 			}
 
-			// Send updates to channel
-			for _, update := range updates {
-				select {
-				case b.updatesChan <- update:
-					// Update sent successfully
-					// Update offset to acknowledge this update
-					if update.UpdateID >= offset {
-						offset = update.UpdateID + 1
-					}
-				case <-pollCtx.Done():
-					// Stop polling
-					b.pollingMu.Lock()
-					if b.updatesChan != nil {
-						close(b.updatesChan)
-						b.updatesChan = nil
-					}
-					b.isPolling = false
-					b.pollingMu.Unlock()
-					return
-				}
+			// Wait before retrying
+			select {
+			case <-pollCtx.Done():
+				return
+			case <-time.After(pollInterval):
+				continue
 			}
+		}
 
-			// If no updates received and not using long polling, wait before next poll
-			if len(updates) == 0 && config.Timeout == 0 {
-				select {
-				case <-pollCtx.Done():
-					b.pollingMu.Lock()
-					if b.updatesChan != nil {
-						close(b.updatesChan)
-						b.updatesChan = nil
-					}
-					b.isPolling = false
-					b.pollingMu.Unlock()
-					return
-				case <-time.After(pollInterval):
-					// Continue polling
+		// Send updates to channel
+		for _, update := range updates {
+			select {
+			case updatesChan <- update:
+				// Update offset to acknowledge this update
+				if update.UpdateID >= offset {
+					offset = update.UpdateID + 1
 				}
+			case <-pollCtx.Done():
+				return
+			}
+		}
+
+		// If no updates received and not using long polling, wait before next poll
+		if len(updates) == 0 && config.Timeout == 0 {
+			select {
+			case <-pollCtx.Done():
+				return
+			case <-time.After(pollInterval):
 			}
 		}
 	}

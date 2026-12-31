@@ -85,13 +85,13 @@ check_golangci_lint() {
         echo "To install golangci-lint, run one of the following:"
         echo ""
         echo "  # Using go install (recommended):"
-        echo "  go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest"
+        echo "  go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest"
         echo ""
         echo "  # Using homebrew (macOS):"
         echo "  brew install golangci-lint"
         echo ""
         echo "  # Using script (Linux/macOS):"
-        echo "  curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b \$(go env GOPATH)/bin"
+        echo "  curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b \$(go env GOPATH)/bin"
         echo ""
         echo "For more installation options, visit: https://golangci-lint.run/usage/install/"
         echo ""
@@ -242,7 +242,7 @@ main() {
     echo ""
     
     # Check Go installation
-    check_go_version "1.20"
+    check_go_version "1.22"
     echo ""
     
     # Run all checks

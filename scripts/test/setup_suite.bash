@@ -9,6 +9,12 @@ export SCRIPTS_DIR="$(cd "${TEST_DIR}/.." && pwd)"
 export PROJECT_ROOT="$(cd "${SCRIPTS_DIR}/.." && pwd)"
 export TEST_TEMP_DIR="${TEST_DIR}/tmp"
 
+# BATS 1.7+ loads a file with this name automatically and requires it to define
+# setup_suite. Each test file does its own setup, so there is nothing to do here.
+setup_suite() {
+    :
+}
+
 # Create temporary directory for tests
 setup_test_environment() {
     mkdir -p "${TEST_TEMP_DIR}"

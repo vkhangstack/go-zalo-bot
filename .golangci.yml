@@ -1,0 +1,12 @@
+version: "2"
+
+linters:
+  exclusions:
+    presets:
+      # Unchecked errors from Close, Flush, fmt.Print* and similar
+      - std-error-handling
+    rules:
+      # Mock servers and fixtures in tests
+      - path: _test\.go
+        linters:
+          - errcheck

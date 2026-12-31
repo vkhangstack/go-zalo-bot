@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        go-version: ['1.20', '1.21', '1.22']
+        go-version: ['1.22', 'oldstable', 'stable']
         os: [ubuntu-latest, macos-latest, windows-latest]
     
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: ${{ matrix.go-version }}
-          cache: true
+          cache: false # no dependencies, so no go.sum
       
       - name: Download dependencies
         run: go mod download
@@ -56,12 +56,12 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
-          cache: true
+          cache: false # no dependencies, so no go.sum
       
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v4
+        uses: golangci/golangci-lint-action@v8
         with:
-          version: latest
+          version: v2.16.0
           args: --timeout=5m
 
   validate:
@@ -76,7 +76,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
-          cache: true
+          cache: false # no dependencies, so no go.sum
       
       - name: Download dependencies
         run: go mod download
@@ -99,7 +99,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
-          cache: true
+          cache: false # no dependencies, so no go.sum
       
       - name: Install BATS
         run: |
